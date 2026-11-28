@@ -46,7 +46,7 @@
   <div class="ai-content empty" id="ai-content">Hit "Get today's read" for a sharp look at your 11 projects.</div>
 </div>
 
-<div class="sec-lbl">11 projects — click to add a status note</div>
+<div class="sec-lbl">11 projects, ranked: taxes, second job, writer, photographer — click to add a status note</div>
 <div class="proj-grid" id="proj-grid"></div>
 
 <div class="assessment">
@@ -57,23 +57,23 @@
   <div class="assess-body" id="assess-body">
     <div class="a-item">
       <span class="a-tag fire">Priority 1</span>
-      <p><strong>Project 10 — Back Taxes</strong> is due Dec 23. Call the CPA, book the appointment, gather W2s, 1099s, bank statements. This is the one that costs real money the longer it sits.</p>
+      <p><strong>Project 10 — Taxes</strong> due Dec 23, and nothing has been started. Call the CPA by Dec 1, sign by Dec 4, documents in by Dec 9. It costs real money every day it sits.</p>
     </div>
     <div class="a-item">
       <span class="a-tag fire">Priority 2</span>
-      <p><strong>Project 2 — Istanbul Essay</strong> is due Dec 30. Final draft, cover letter, pub list, format, send. The sequence is mapped — execute it.</p>
+      <p><strong>Second job (Project 8) and side hustle (Project 9)</strong> run together; whichever pays first moves to the top. 40 outreach messages by Dec 31, signed contract or first paid hour by Feb 6.</p>
     </div>
     <div class="a-item">
-      <span class="a-tag notice">Notice</span>
-      <p><strong>Project 1 — 10 Shoots:</strong> Camera needs to leave the apartment. No excuses — the schedule is built, the dates are set.</p>
+      <span class="a-tag fire">Priority 3</span>
+      <p><strong>Published writer:</strong> Istanbul out to 10 publications by Dec 30 (0 / 10 now). Substack from 44 to 250 by Mar 9, posting every Thursday.</p>
     </div>
     <div class="a-item">
-      <span class="a-tag notice">Notice</span>
-      <p><strong>Project 4 — 250 Substack Subscribers:</strong> Thursday cadence is non-negotiable. Publish something this week regardless of whether it feels ready.</p>
+      <span class="a-tag notice">Priority 4</span>
+      <p><strong>Published photographer:</strong> work sent to 10 editors by Dec 28, 10 shoots, 5 paid shoots by Mar 9. Camera leaves the apartment.</p>
     </div>
     <div class="a-item">
-      <span class="a-tag notice">Notice</span>
-      <p><strong>Project 8 — PM Contract:</strong> Build the contacts list and send first 10 outreach messages. The contract won't find you.</p>
+      <span class="a-tag notice">Below the line</span>
+      <p>Songbook, run and weight get no energy until 1–4 are on pace. The Songbook never outranks Istanbul or Substack.</p>
     </div>
   </div>
 </div>
@@ -146,17 +146,17 @@
 
 <script>
 const PROJECTS=[
-  {num:"1",  name:"10 Shoots",               finish:"10 shoots logged, camera left the apartment",    deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b068149b5e5d2bd69156475"},
-  {num:"1b", name:"5 Paid Shoots",            finish:"5 invoices sent, 5 payments received",           deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b0681868096dc698f74c21b"},
-  {num:"2",  name:"Istanbul Essay",           finish:"Submitted to 10 publications",                   deadline:"Dec 30", urgent:true,notion:"https://www.notion.so/34d3a0c63b068154a907e8d4581026da"},
-  {num:"3",  name:"Publish Photos, 10 Editors",finish:"Photos published, submitted to 10 editors",    deadline:"Mar 9",notion:"https://www.notion.so/36b3a0c63b0681489767dab7d1b3bd59"},
-  {num:"4",  name:"250 Substack Subscribers", finish:"Account at 250+ subscribers",                    deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b06813e916fca0ae2872aff"},
-  {num:"5",  name:"Reach 190 lbs",            finish:"Scale reads 190 or below",                      deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b0681afac70e4d3aa17aaf3"},
-  {num:"6",  name:"Run 10 Miles",             finish:"One continuous 10-mile run completed",           deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b0681d88219d658a22467a3"},
-  {num:"8",  name:"First PM Contract",        finish:"Signed contract or first paid hour logged",      deadline:"Feb 6",notion:"https://www.notion.so/34d3a0c63b068191bc9cc9c95661a3c1"},
-  {num:"9",  name:"Determine the Side Hustle",finish:"Decision made, plan in place",                   deadline:"Mar 9",notion:"https://www.notion.so/3623a0c63b068110b57bd84de86c1708"},
-  {num:"10", name:"Back Taxes Filed",         finish:"Filed, plan active, first payment sent",         deadline:"Dec 23",urgent:true,notion:"https://www.notion.so/34d3a0c63b0681b39632dcab3200ed00"},
-  {num:"11", name:"Finish Songbook",          finish:"Submitted to publisher",                         deadline:"Feb 14",notion:"https://www.notion.so/36b3a0c63b0681b78e46e96bcef22de7"},
+  {num:"10", name:"1 · TAXES — Back Taxes Filed", finish:"Call CPA by Dec 1, sign Dec 4, docs in Dec 9, filed + payment plan + first payment by Dec 23", deadline:"Dec 23", urgent:true,notion:"https://www.notion.so/34d3a0c63b0681b39632dcab3200ed00"},
+  {num:"8", name:"2 · SECOND JOB — First PM Contract", finish:"40 outreach by Dec 31, 2 proposals by Jan 15, signed contract or first paid hour invoiced by Feb 6", deadline:"Feb 6",notion:"https://www.notion.so/34d3a0c63b068191bc9cc9c95661a3c1"},
+  {num:"9", name:"2b · SIDE HUSTLE (runs with #2, first to pay wins)", finish:"Plan by Dec 23, 10 customer talks by Jan 15, first dollar earned by Feb 6", deadline:"Feb 6",notion:"https://www.notion.so/3623a0c63b068110b57bd84de86c1708"},
+  {num:"2", name:"3 · WRITER — Istanbul Essay", finish:"2 readers by Dec 21, subs 1–5 sent Dec 26, 6–10 sent Dec 30. 0 / 10 sent", deadline:"Dec 30", urgent:true,notion:"https://www.notion.so/34d3a0c63b068154a907e8d4581026da"},
+  {num:"4", name:"3 · WRITER — 250 Substack Subscribers", finish:"44 now. +206 by Mar 9 (90 by Dec 29, 150 by Jan 28). Post every Thursday", deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b06813e916fca0ae2872aff"},
+  {num:"3", name:"4 · PHOTOGRAPHER — Publish Photos, 10 Editors", finish:"Portrait series public Dec 29, sent to 10 editors by Dec 28, 10 more by Mar 9", deadline:"Dec 28",notion:"https://www.notion.so/36b3a0c63b0681489767dab7d1b3bd59"},
+  {num:"1", name:"4 · PHOTOGRAPHER — 10 Shoots", finish:"10 shoots logged by Mar 9 (shoot 2 by Dec 10, 5 by Dec 30)", deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b068149b5e5d2bd69156475"},
+  {num:"1b", name:"4 · PHOTOGRAPHER — 5 Paid Shoots", finish:"First booked by Dec 23, paid by Jan 15, 5 invoices paid by Mar 9", deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b0681868096dc698f74c21b"},
+  {num:"11", name:"Below line · Finish Songbook", finish:"Draft 3 Dec 13, feedback Dec 20, submitted Feb 14. Never outranks Istanbul or Substack", deadline:"Feb 14",notion:"https://www.notion.so/36b3a0c63b0681b78e46e96bcef22de7"},
+  {num:"6", name:"Below line · Run 10 Miles", finish:"3 runs a week from Dec 7, one continuous 10-mile run by Feb 12", deadline:"Feb 12",notion:"https://www.notion.so/34d3a0c63b0681d88219d658a22467a3"},
+  {num:"5", name:"Below line · Reach 190 lbs", finish:"Sunday weigh-ins from Nov 30, scale reads 190 or below by Mar 9", deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b0681afac70e4d3aa17aaf3"},
 ];
 
 const START=new Date('2026-11-30');const END=new Date('2027-03-09');const TODAY=new Date();
@@ -241,7 +241,7 @@ async function generateUpdate(){
   const notes=getNotes();const elapsed=daysBetween(START,TODAY);const remaining=daysBetween(TODAY,END);
   const noteLines=PROJECTS.map(p=>`  #${p.num} ${p.name} (due ${p.deadline})${notes[p.num]?' — note: '+notes[p.num]:' — no update logged'}`).join('\n');
   const prompt=type==='daily'
-    ?`You are a direct accountability coach. Harshly critical, zero tolerance, shame is a tool. Doug Kim is on day ${elapsed} of his 100-Day Identity Challenge (${remaining} days left, ends Mar 9, 2027). He has 11 projects.\n\nProjects:\n${noteLines}\n\nGive him a sharp DAILY check-in:\n- One punchy sentence about where he is\n- The 1-2 most urgent items needing action TODAY\n- Honest one-sentence assessment — on track or behind?\n- Single concrete action for today\n\nDirect, harsh, no cheerleading. Max 200 words. Plain text.`
+    ?`You are a direct accountability coach. Harshly critical, zero tolerance, shame is a tool. Doug Kim is on day ${elapsed} of his 100-Day Identity Challenge (${remaining} days left, ends Mar 9, 2027). He has 11 projects. Priority order: 1 taxes, 2 second job and side hustle (first to pay wins), 3 published writer, 4 published photographer; songbook, run and weight are below the line.\n\nProjects:\n${noteLines}\n\nGive him a sharp DAILY check-in:\n- One punchy sentence about where he is\n- The 1-2 most urgent items needing action TODAY\n- Honest one-sentence assessment — on track or behind?\n- Single concrete action for today\n\nDirect, harsh, no cheerleading. Max 200 words. Plain text.`
     :`You are a direct accountability coach. Harshly critical, zero tolerance, shame is a tool. Doug Kim is doing his WEEKLY REVIEW on day ${elapsed} of his 100-Day Identity Challenge (${remaining} days left, ends Mar 9, 2027).\n\nProjects:\n${noteLines}\n\nWeekly review:\n- What the week looked like overall\n- Which projects are on track vs at risk\n- The 2-3 things that MUST happen next week\n- One hard truth about what's being avoided\n\nHarsh. Reference actual names and deadlines. Max 250 words. Plain text.`;
   try{
     const res=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
