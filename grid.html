@@ -124,7 +124,7 @@ const DEFAULT_GOALS=['Istanbul Essay','PM Outreach','Photos to Editors','Songboo
 
 const DAYS_SHORT=['S','M','T','W','T','F','S'];
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const START=new Date(2026,10,16);
+const START=new Date(2026,10,30);
 const LS_KEY='dfk_tracker';
 const SUPABASE_URL='https://rpmxkhgirhlfwqefdopo.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwbXhraGdpcmhsZndxZWZkb3BvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDUzMTQsImV4cCI6MjA5MjE4MTMxNH0.bAUNydSiWh60mxD23RLYXpSpRxrzt0q2JQ7yDSZmOW4';
@@ -162,6 +162,26 @@ function setSyncStatus(state,text){
   document.getElementById('sync-text').textContent=text;
 }
 
+/* Cycle restart: day logs are stored as d0..d99 relative to START, so moving START would
+   remap old logs onto the wrong dates. On the first load after a restart, copy the old
+   day-logs into data.archive[<old cycle start>] and blank the live d-keys with {}.
+   Blank, not delete: saveData merges the stored row under local data, so a delete would be
+   undone by that merge. Week keys are date-based and are left alone. */
+const CYCLE_START='2026-11-30',PREV_CYCLE_START='2026-11-16';
+function migrateCycle(){
+  if(data.cycle_start===CYCLE_START)return false;
+  const label=data.cycle_start||PREV_CYCLE_START;
+  const arch=data.archive||(data.archive={});
+  const bucket=arch[label]||(arch[label]={});
+  Object.keys(data).forEach(k=>{
+    if(!/^d\d+$/.test(k))return;
+    const v=data[k];
+    if(v&&Object.keys(v).length)bucket[k]=v;
+    data[k]={};
+  });
+  bucket._archived_on=new Date().toISOString();
+  data.cycle_start=CYCLE_START;return true;
+}
 async function loadData(){
   try{
     const r=await fetch(SUPABASE_URL+'/rest/v1/dfk_tracker?select=data&order=id.desc&limit=1',{
@@ -349,7 +369,7 @@ function buildWeeklySummaries(){
 
 async function init(){
   await loadData();
-  if(migrateWeeksToMonday())saveData();
+  {const _m1=migrateWeeksToMonday(),_m2=migrateCycle();if(_m1||_m2)saveData();}
   buildGrid();
   buildWeeklySummaries();
   document.getElementById('last-updated').textContent='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});

@@ -107,7 +107,7 @@ const TASKS=[
   {id:'t5', title:'Do not open your phone for the next 30 minutes', desc:'Starting now. The work is the proof.'},
 ];
 
-const START=new Date(2026,7,24);
+const START=new Date(2026,10,30);
 const SUPABASE_URL='https://rpmxkhgirhlfwqefdopo.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwbXhraGdpcmhsZndxZWZkb3BvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDUzMTQsImV4cCI6MjA5MjE4MTMxNH0.bAUNydSiWh60mxD23RLYXpSpRxrzt0q2JQ7yDSZmOW4';
 const LS_KEY='dfk_tracker';
@@ -116,11 +116,31 @@ let data={};
 let saveTimer=null;
 
 function dk(d){return 'd'+d}
-function todayIdx(){return Math.max(0,Math.min(90,Math.floor((Date.now()-START.getTime())/86400000)))}
+function todayIdx(){return Math.max(0,Math.min(99,Math.floor((Date.now()-START.getTime())/86400000)))}
 function todayKey(){return dk(todayIdx())}
 
 function setSyncStatus(s,msg){document.getElementById('sync-dot').className='sync-dot'+(s?' '+s:'');document.getElementById('sync-text').textContent=msg;}
 
+/* Cycle restart: day logs are stored as d0..d99 relative to START, so moving START would
+   remap old logs onto the wrong dates. On the first load after a restart, copy the old
+   day-logs into data.archive[<old cycle start>] and blank the live d-keys with {}.
+   Blank, not delete: saveData merges the stored row under local data, so a delete would be
+   undone by that merge. Week keys are date-based and are left alone. */
+const CYCLE_START='2026-11-30',PREV_CYCLE_START='2026-11-16';
+function migrateCycle(){
+  if(data.cycle_start===CYCLE_START)return false;
+  const label=data.cycle_start||PREV_CYCLE_START;
+  const arch=data.archive||(data.archive={});
+  const bucket=arch[label]||(arch[label]={});
+  Object.keys(data).forEach(k=>{
+    if(!/^d\d+$/.test(k))return;
+    const v=data[k];
+    if(v&&Object.keys(v).length)bucket[k]=v;
+    data[k]={};
+  });
+  bucket._archived_on=new Date().toISOString();
+  data.cycle_start=CYCLE_START;return true;
+}
 async function loadData(){
   try{
     const r=await fetch(SUPABASE_URL+'/rest/v1/dfk_tracker?select=data&id=eq.1',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
@@ -184,7 +204,7 @@ function resetProof(){
 }
 
 async function init(){
-  await loadData();
+  await loadData();if(migrateCycle())saveData();
   render();
 }
 init();

@@ -428,13 +428,13 @@ const HABITS=[
 const TOTAL_CHECKS=HABITS.length;
 
 const PHASES=[
-  {name:'Phase 1 — Output',          dates:'Nov 16 – Dec 15', start:0, end:29,label:'Phase 1',days:'Days 1–30'},
-  {name:'Phase 2 — Get paid',        dates:'Dec 16 – Jan 14',  start:30,end:59,label:'Phase 2',days:'Days 31–60'},
-  {name:'Phase 3 — Raise everything',dates:'Jan 15 – Feb 23',  start:60,end:99,label:'Phase 3',days:'Days 61–100'},
+  {name:'Phase 1 — Output',          dates:'Nov 30 – Dec 29', start:0, end:29,label:'Phase 1',days:'Days 1–30'},
+  {name:'Phase 2 — Get paid',        dates:'Dec 30 – Jan 28',  start:30,end:59,label:'Phase 2',days:'Days 31–60'},
+  {name:'Phase 3 — Raise everything',dates:'Jan 29 – Mar 9',  start:60,end:99,label:'Phase 3',days:'Days 61–100'},
 ];
 
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const START=new Date(2026,10,16);
+const START=new Date(2026,10,30);
 const SUPABASE_URL='https://rpmxkhgirhlfwqefdopo.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwbXhraGdpcmhsZndxZWZkb3BvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDUzMTQsImV4cCI6MjA5MjE4MTMxNH0.bAUNydSiWh60mxD23RLYXpSpRxrzt0q2JQ7yDSZmOW4';
 const LS_KEY='dfk_tracker';
@@ -488,6 +488,26 @@ function doneCount(d){
 
 function setSyncStatus(s,msg){document.getElementById('sync-dot').className='sync-dot'+(s?' '+s:'');document.getElementById('sync-text').textContent=msg;}
 
+/* Cycle restart: day logs are stored as d0..d99 relative to START, so moving START would
+   remap old logs onto the wrong dates. On the first load after a restart, copy the old
+   day-logs into data.archive[<old cycle start>] and blank the live d-keys with {}.
+   Blank, not delete: saveData merges the stored row under local data, so a delete would be
+   undone by that merge. Week keys are date-based and are left alone. */
+const CYCLE_START='2026-11-30',PREV_CYCLE_START='2026-11-16';
+function migrateCycle(){
+  if(data.cycle_start===CYCLE_START)return false;
+  const label=data.cycle_start||PREV_CYCLE_START;
+  const arch=data.archive||(data.archive={});
+  const bucket=arch[label]||(arch[label]={});
+  Object.keys(data).forEach(k=>{
+    if(!/^d\d+$/.test(k))return;
+    const v=data[k];
+    if(v&&Object.keys(v).length)bucket[k]=v;
+    data[k]={};
+  });
+  bucket._archived_on=new Date().toISOString();
+  data.cycle_start=CYCLE_START;return true;
+}
 async function loadData(){
   // migrate old keys
   if(!localStorage.getItem(LS_KEY)){
@@ -844,7 +864,7 @@ document.getElementById('cd60-num').textContent=Math.ceil((TURNS_60-new Date())/
 
 async function init(){
   await loadData();
-  if(migrateWeeksToMonday())saveData();
+  {const _m1=migrateWeeksToMonday(),_m2=migrateCycle();if(_m1||_m2)saveData();}
   cur=todayIdx();
   updateNav();renderGrid();renderWeightInput();renderStreak();renderPhases();updateHeader();updateStats();
   renderWeekly();
