@@ -441,6 +441,7 @@ const LS_KEY='dfk_tracker';
 
 let data={},cur=0,wkOffset=0,saveTimer=null;
 
+function notStarted(){return Date.now()<START.getTime()}
 function todayIdx(){return Math.max(0,Math.min(99,Math.floor((Date.now()-START.getTime())/86400000)))}
 function dk(d){return 'd'+d}
 function gd(d){return data[dk(d)]||{}}
@@ -624,7 +625,8 @@ function updateScore(){
 
 function updateHeader(){
   const s=habitScore(cur);const sub=document.getElementById('hdr-sub');
-  if(s<0)sub.textContent="Nothing logged. That's still a choice.";
+  if(notStarted())sub.textContent='Day 1 is Mon Nov 30. Be ready.';
+  else if(s<0)sub.textContent="Nothing logged. That's still a choice.";
   else if(s===100)sub.textContent="Full score. Every vote cast for DFK.";
   else if(s>=75)sub.textContent="Above threshold. DFK showed up today.";
   else if(s>=50)sub.textContent="Below threshold. Not good enough.";
@@ -635,7 +637,7 @@ function updateStats(){
   const today=todayIdx();let streak=0;
   for(let i=today;i>=0;i--){if(habitScore(i)>=75)streak++;else break}
   document.getElementById('sc-streak').textContent=streak;
-  document.getElementById('sc-day').textContent=today+1;
+  document.getElementById('sc-day').textContent=notStarted()?'—':today+1;
   const ph=PHASES.find(p=>cur>=p.start&&cur<=p.end)||PHASES[0];
   document.getElementById('sc-phase').textContent=ph.label;
   document.getElementById('sc-pdays').textContent=ph.days;
@@ -644,7 +646,7 @@ function updateStats(){
 function cd(d){cur=Math.max(0,Math.min(todayIdx(),cur+d));updateNav();renderGrid();renderWeightInput();renderStreak();renderPhases();updateHeader();}
 
 function updateNav(){
-  document.getElementById('nav-lbl').innerHTML='<span class="nav-day">Day '+(cur+1)+'</span> of 100 · '+dayDate(cur).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  document.getElementById('nav-lbl').innerHTML=notStarted()?'<span class="nav-day">Starts</span> Mon Nov 30':'<span class="nav-day">Day '+(cur+1)+'</span> of 100 · '+dayDate(cur).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
 
 function renderStreak(){
