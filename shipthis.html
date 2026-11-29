@@ -159,13 +159,13 @@ const PROJECTS=[
   {num:"5", name:"Below line · Reach 190 lbs", finish:"Sunday weigh-ins from Nov 30, scale reads 190 or below by Mar 9", deadline:"Mar 9",notion:"https://www.notion.so/34d3a0c63b0681afac70e4d3aa17aaf3"},
 ];
 
-const START=new Date('2026-11-30');const END=new Date('2027-03-09');const TODAY=new Date();
+const START=new Date(2026,10,30);const END=new Date(2027,2,9);const TODAY=new Date();TODAY.setHours(0,0,0,0);
 function daysBetween(a,b){return Math.round((b-a)/86400000)}
 
 function initHeader(){
-  const rem=daysBetween(TODAY,END);const el=daysBetween(START,TODAY);
+  const rem=TODAY<START?100:daysBetween(TODAY,END);const el=daysBetween(START,TODAY);
   document.getElementById('day-count').textContent=rem;
-  document.getElementById('day-num').textContent=Math.max(1,el+1);
+  document.getElementById('day-num').textContent=TODAY<START?'—':el+1;
   const TURNS_60=new Date(2027,5,19);
   document.getElementById('cd60-num').textContent=Math.ceil((TURNS_60-new Date())/86400000);
 }
