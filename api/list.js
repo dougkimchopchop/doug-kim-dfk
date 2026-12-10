@@ -82,6 +82,12 @@ module.exports = async (req, res) => {
         cur = byKey[key];
         pendingDivider = null;
       } else if (cur) {
+        // First non-empty paragraph under a heading_2 becomes that section's note.
+        if (b.type === 'paragraph') {
+          const t = plain(b.paragraph.rich_text).trim();
+          if (t && !cur.note) cur.note = t;
+          continue;
+        }
         const item = itemFromBlock(b);
         if (item) cur.items.push(item);
       }

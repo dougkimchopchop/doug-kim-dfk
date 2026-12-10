@@ -177,6 +177,23 @@
   .comp-day-date { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); margin-bottom: 8px; }
   .comp-item { font-size: 15px; line-height: 1.5; padding: 3px 0; color: var(--ink-soft); }
   .comp-item::before { content: "✓ "; color: var(--brass); }
+  .sec-note {
+    font-family: 'Source Serif 4', serif; font-style: italic; font-size: 15px; line-height: 1.5;
+    color: var(--ink-soft); margin: -4px 0 10px; padding-left: 10px; border-left: 2px solid var(--brass);
+  }
+  .sec-note.collapsed { display: none; }
+  ul.numbered { counter-reset: maj; }
+  ul.numbered li:not(.add-row) { counter-increment: maj; }
+  ul.numbered li:not(.add-row) .txt::before {
+    content: counter(maj) ". "; font-family: 'Space Mono', monospace; font-weight: 700; color: var(--ribbon);
+  }
+  .daily-reset {
+    font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--ink-soft); margin-left: 8px; font-weight: 400;
+  }
+  ul.daily li.checked .txt { opacity: .45; text-decoration: line-through; }
+  ul.daily .txt { cursor: pointer; }
+  ul.daily .txt:hover { background: none; }
   .comp-empty { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--ink-soft); font-style: italic; text-align: center; padding: 40px 0; }
 </style>
 </head>
@@ -280,6 +297,87 @@ async function api(path, opts) {
   return res.json();
 }
 
+/* ── Daily checklist ──
+   Fixed list, not in Notion. Check state is stored per device in
+   localStorage under today's local date, so it resets at midnight. */
+const DAILY_CHECKLIST = [
+  '100 push-ups',
+  'Move for 30 minutes',
+  'Read 10 pages',
+  'Ping 4 people',
+  "Write down 5 things you're grateful for",
+  "Write the three majors on paper. Check them at noon and at the end of the workday. At each check, write what's done and the next action for each open major.",
+];
+function localDateKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function readDaily() {
+  try { return JSON.parse(localStorage.getItem('dailycheck:' + localDateKey()) || '[]'); } catch (_) { return []; }
+}
+function writeDaily(arr) {
+  try {
+    localStorage.setItem('dailycheck:' + localDateKey(), JSON.stringify(arr));
+    // drop older days so storage doesn't grow
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith('dailycheck:') && k !== 'dailycheck:' + localDateKey()) localStorage.removeItem(k);
+    });
+  } catch (_) {}
+}
+function buildDailySection() {
+  const key = 'daily-checklist';
+  const section = document.createElement('section');
+  section.id = 'daily-checklist';
+  const isCollapsed = collapsedSections.has(key);
+  section.innerHTML =
+    '<div class="sec-head collapsible' + (isCollapsed ? ' collapsed' : '') + '"><span class="dot" style="background:var(--brass)"></span><h2>Daily Checklist<span class="daily-reset">resets at midnight</span></h2><span class="chev">▸</span></div>' +
+    '<ul class="sec-body daily' + (isCollapsed ? ' collapsed' : '') + '"></ul>';
+  const headEl = section.querySelector('.sec-head');
+  const ul = section.querySelector('ul');
+  headEl.addEventListener('click', () => {
+    const now = !ul.classList.contains('collapsed');
+    ul.classList.toggle('collapsed', now); headEl.classList.toggle('collapsed', now);
+    if (now) collapsedSections.add(key); else collapsedSections.delete(key);
+  });
+  const done = readDaily();
+  DAILY_CHECKLIST.forEach((text, i) => {
+    const li = document.createElement('li');
+    const on = done.includes(i);
+    if (on) li.classList.add('checked');
+    li.innerHTML = '<input type="checkbox" class="chk"' + (on ? ' checked' : '') + '><span class="txt">' + esc(text) + '</span>';
+    const box = li.querySelector('.chk');
+    const toggle = () => {
+      const cur = readDaily().filter((x) => x !== i);
+      if (box.checked) cur.push(i);
+      writeDaily(cur);
+      li.classList.toggle('checked', box.checked);
+    };
+    box.addEventListener('change', toggle);
+    li.querySelector('.txt').addEventListener('click', () => { box.checked = !box.checked; toggle(); });
+    ul.appendChild(li);
+  });
+  return section;
+}
+function placeDailySection() {
+  const old = document.getElementById('daily-checklist');
+  if (old) old.remove();
+  const el = buildDailySection();
+  const all = Array.from(sectionsEl.querySelectorAll(':scope > section'));
+  const label = (s) => (s.querySelector('h2') || {}).textContent || '';
+  const after = all.find((s) => /^after the majors/i.test(label(s)))
+    || all.find((s) => /majors/i.test(label(s)))
+    || all.find((s) => /^phase\b/i.test(label(s)));
+  if (after) after.after(el); else sectionsEl.prepend(el);
+}
+// Reset at midnight even if the page stays open, and when the app comes back
+// to the foreground on a new day (iPhone home-screen apps resume, not reload).
+let dailyDay = localDateKey();
+function checkDayRollover() {
+  if (localDateKey() !== dailyDay) { dailyDay = localDateKey(); setStamp(); placeDailySection(); }
+}
+setInterval(checkDayRollover, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDayRollover(); });
+
 const collapsedSections = new Set();
 const sectionDefaultsApplied = new Set();
 
@@ -304,7 +402,8 @@ function render(data) {
     section.innerHTML =
       dividerHtml +
       '<div class="sec-head collapsible' + (isCollapsed ? ' collapsed' : '') + '"><span class="dot" style="background:' + color + '"></span><h2>' + esc(sec.label) + '</h2><span class="chev">▸</span></div>' +
-      '<ul class="sec-body' + (isCollapsed ? ' collapsed' : '') + '" data-key="' + sec.key + '"></ul>';
+      (sec.note ? '<div class="sec-note' + (isCollapsed ? ' collapsed' : '') + '">' + linkify(sec.note) + '</div>' : '') +
+      '<ul class="sec-body' + (isCollapsed ? ' collapsed' : '') + (/\b3 majors\b/i.test(sec.label) ? ' numbered' : '') + '" data-key="' + sec.key + '"></ul>';
     sectionsEl.appendChild(section);
 
     const headEl = section.querySelector('.sec-head');
@@ -313,6 +412,8 @@ function render(data) {
       const nowCollapsed = !ul.classList.contains('collapsed');
       ul.classList.toggle('collapsed', nowCollapsed);
       headEl.classList.toggle('collapsed', nowCollapsed);
+      const noteEl = section.querySelector('.sec-note');
+      if (noteEl) noteEl.classList.toggle('collapsed', nowCollapsed);
       if (nowCollapsed) collapsedSections.add(sec.key); else collapsedSections.delete(sec.key);
     });
 
@@ -348,6 +449,7 @@ function render(data) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     ul.appendChild(addLi);
   });
+  placeDailySection();
 }
 
 /* ── Inline edit ── */
