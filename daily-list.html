@@ -364,8 +364,8 @@ function placeDailySection() {
   const el = buildDailySection();
   const all = Array.from(sectionsEl.querySelectorAll(':scope > section'));
   const label = (s) => (s.querySelector('h2') || {}).textContent || '';
-  const after = all.find((s) => /^after the majors/i.test(label(s)))
-    || all.find((s) => /majors/i.test(label(s)))
+  const after = all.find((s) => /^today.s next\b|^after the majors/i.test(label(s)))
+    || all.find((s) => /^today.s 3\b|majors/i.test(label(s)))
     || all.find((s) => /^phase\b/i.test(label(s)));
   if (after) after.after(el); else sectionsEl.prepend(el);
 }
@@ -403,7 +403,7 @@ function render(data) {
       dividerHtml +
       '<div class="sec-head collapsible' + (isCollapsed ? ' collapsed' : '') + '"><span class="dot" style="background:' + color + '"></span><h2>' + esc(sec.label) + '</h2><span class="chev">▸</span></div>' +
       (sec.note ? '<div class="sec-note' + (isCollapsed ? ' collapsed' : '') + '">' + linkify(sec.note) + '</div>' : '') +
-      '<ul class="sec-body' + (isCollapsed ? ' collapsed' : '') + (/\b3 majors\b/i.test(sec.label) ? ' numbered' : '') + '" data-key="' + sec.key + '"></ul>';
+      '<ul class="sec-body' + (isCollapsed ? ' collapsed' : '') + (/^today.s 3\b|\b3 majors\b/i.test(sec.label) ? ' numbered' : '') + '" data-key="' + sec.key + '"></ul>';
     sectionsEl.appendChild(section);
 
     const headEl = section.querySelector('.sec-head');
