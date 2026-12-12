@@ -33,7 +33,7 @@
 
   <div class="sec-block" id="dfk-section">
     <div class="sec-lbl">DFK — 100 Days</div>
-    <p class="dfk-meta">Nov 30, 2026 – Mar 9, 2027 · <b id="day-count">—</b> days remaining · Phase 1: Output → Phase 2: Get Paid → Phase 3: Raise Everything</p>
+    <p class="dfk-meta">Dec 14, 2026 – Mar 23, 2027 · <b id="day-count">—</b> days remaining · Phase 1: Output → Phase 2: Get Paid → Phase 3: Raise Everything</p>
     <p class="countdown-60"><span class="cd-num" id="cd60-num">—</span><span>days til</span><span class="cd-num">60</span></p>
   </div>
 
@@ -152,8 +152,8 @@
 </footer>
 
 <script>
-const START=new Date(2026,10,30);
-const END=new Date(2027,2,9);
+const START=new Date(2026,11,14);
+const END=new Date(2027,2,23);
 const today=new Date();today.setHours(0,0,0,0);
 const remaining=today<START?100:Math.max(0,Math.round((END-today)/86400000));
 document.getElementById('day-count').textContent=remaining;

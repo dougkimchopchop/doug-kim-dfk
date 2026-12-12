@@ -428,13 +428,13 @@ const HABITS=[
 const TOTAL_CHECKS=HABITS.length;
 
 const PHASES=[
-  {name:'Phase 1 — Output',          dates:'Nov 30 – Dec 29', start:0, end:29,label:'Phase 1',days:'Days 1–30'},
-  {name:'Phase 2 — Get paid',        dates:'Dec 30 – Jan 28',  start:30,end:59,label:'Phase 2',days:'Days 31–60'},
-  {name:'Phase 3 — Raise everything',dates:'Jan 29 – Mar 9',  start:60,end:99,label:'Phase 3',days:'Days 61–100'},
+  {name:'Phase 1 — Output',          dates:'Dec 14 – Jan 12', start:0, end:29,label:'Phase 1',days:'Days 1–30'},
+  {name:'Phase 2 — Get paid',        dates:'Jan 13 – Feb 11',  start:30,end:59,label:'Phase 2',days:'Days 31–60'},
+  {name:'Phase 3 — Raise everything',dates:'Feb 12 – Mar 23',  start:60,end:99,label:'Phase 3',days:'Days 61–100'},
 ];
 
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const START=new Date(2026,10,30);
+const START=new Date(2026,11,14);
 const SUPABASE_URL='https://rpmxkhgirhlfwqefdopo.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwbXhraGdpcmhsZndxZWZkb3BvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDUzMTQsImV4cCI6MjA5MjE4MTMxNH0.bAUNydSiWh60mxD23RLYXpSpRxrzt0q2JQ7yDSZmOW4';
 const LS_KEY='dfk_tracker';
@@ -494,7 +494,7 @@ function setSyncStatus(s,msg){document.getElementById('sync-dot').className='syn
    day-logs into data.archive[<old cycle start>] and blank the live d-keys with {}.
    Blank, not delete: saveData merges the stored row under local data, so a delete would be
    undone by that merge. Week keys are date-based and are left alone. */
-const CYCLE_START='2026-11-30',PREV_CYCLE_START='2026-11-16';
+const CYCLE_START='2026-12-14',PREV_CYCLE_START='2026-11-30';
 function migrateCycle(){
   if(data.cycle_start===CYCLE_START)return false;
   const label=data.cycle_start||PREV_CYCLE_START;
@@ -625,7 +625,7 @@ function updateScore(){
 
 function updateHeader(){
   const s=habitScore(cur);const sub=document.getElementById('hdr-sub');
-  if(notStarted())sub.textContent='Day 1 is Mon Nov 30. Be ready.';
+  if(notStarted())sub.textContent='Day 1 is Mon Dec 14. Be ready.';
   else if(s<0)sub.textContent="Nothing logged. That's still a choice.";
   else if(s===100)sub.textContent="Full score. Every vote cast for DFK.";
   else if(s>=75)sub.textContent="Above threshold. DFK showed up today.";
@@ -646,7 +646,7 @@ function updateStats(){
 function cd(d){cur=Math.max(0,Math.min(todayIdx(),cur+d));updateNav();renderGrid();renderWeightInput();renderStreak();renderPhases();updateHeader();}
 
 function updateNav(){
-  document.getElementById('nav-lbl').innerHTML=notStarted()?'<span class="nav-day">Starts</span> Mon Nov 30':'<span class="nav-day">Day '+(cur+1)+'</span> of 100 · '+dayDate(cur).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  document.getElementById('nav-lbl').innerHTML=notStarted()?'<span class="nav-day">Starts</span> Mon Dec 14':'<span class="nav-day">Day '+(cur+1)+'</span> of 100 · '+dayDate(cur).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
 
 function renderStreak(){
