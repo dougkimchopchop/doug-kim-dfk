@@ -107,7 +107,7 @@ p.line a:hover{color:var(--accent);border-color:var(--accent);}
 
 <div class="topline">
   <span class="eyebrow">DFK &middot; <span class="dfk-day">Day 1 of 100</span></span>
-  <span class="datehead" id="dfk-range">December 14 &mdash; March 23, 2027</span>
+  <span class="datehead" id="dfk-range">December 28 &mdash; April 6, 2027</span>
 </div>
 <h1>The Crux</h1>
 <p class="subhead">To be read out loud. Every morning. No skimming.</p>
@@ -435,11 +435,11 @@ p.line a:hover{color:var(--accent);border-color:var(--accent);}
   <span>Daily Charge &middot; <span class="dfk-day">Day 1 of 100</span></span>
 </div>
 <script>
-const START=new Date(2026,11,14),END=new Date(2027,2,23),DAY=86400000;
+const START=new Date(2026,11,28),END=new Date(2027,3,6),DAY=86400000;
 const t=new Date();t.setHours(0,0,0,0);
 const total=Math.round((END-START)/DAY)+1;
 const n=Math.min(total,Math.max(1,Math.round((t-START)/DAY)+1));
-document.querySelectorAll(".dfk-day").forEach(e=>e.textContent=t<START?"Starts Dec 14":"Day "+n+" of "+total);
+document.querySelectorAll(".dfk-day").forEach(e=>e.textContent=t<START?"Starts Dec 28":"Day "+n+" of "+total);
 const f=d=>d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
 document.getElementById("dfk-range").innerHTML=f(START)+" &mdash; "+f(END);
 </script>
