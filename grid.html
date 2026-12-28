@@ -105,10 +105,14 @@ table.heat{border-collapse:collapse;min-width:max-content}
 const HABITS=[
   'Be Outside','Strength','Run','Social Physical','Write','Shoot',
   'Meditate','Read','Language','Practice','Nourish','Save','Limit Wasters','Sketch','Finish 3',
+  // Daily Checklist items (The List) with no tracker habit of their own.
+  'Push-ups','Move 30','Ping 4','Gratitude','Majors on paper',
 ];
+const CORE_HABITS=15; // only the tracker habits count toward DFK days
 const HABIT_IDS=[
   'left_apartment','exercise','run','social_irl','wrote','shoot',
   'meditate','read','language','practice','nourish','save','limit_wasters','sketch','finish_3',
+  'cl_pushups','cl_move30','cl_ping4','cl_grateful','cl_majors_paper',
 ];
 
 const WK_TARGETS=[
@@ -134,7 +138,7 @@ let saveTimer=null;
 
 function dk(d){return 'd'+d}
 function dayDate(d){const dt=new Date(START);dt.setDate(dt.getDate()+d);return dt}
-function todayIdx(){return Math.max(0,Math.min(99,Math.round((new Date()-START)/86400000)))}
+function todayIdx(){return Math.max(0,Math.min(99,Math.floor((new Date()-START)/86400000)))}
 function getDay(d){return data[dk(d)]||{}}
 /* Weeks run Monday–Sunday. One-time migration of old Sunday-start week keys
    (w<Sunday date>) into Monday-start keys. The Sun 2026-09-27 key was written on
@@ -322,9 +326,9 @@ function buildWeeklySummaries(){
     for(let d=startD;d<=Math.min(endD,today);d++){
       loggedDays++;
       const dd=getDay(d);
-      const hDone=HABITS.filter((_,hi)=>dd[HABIT_IDS[hi]]===true).length;
+      const hDone=HABIT_IDS.slice(0,CORE_HABITS).filter(id=>dd[id]===true).length;
       const total=hDone;
-      const max=HABITS.length;
+      const max=CORE_HABITS;
       if(total/max>=0.75)dfkDays++;
     }
     const dfkPct=loggedDays>0?Math.round(dfkDays/loggedDays*100):0;

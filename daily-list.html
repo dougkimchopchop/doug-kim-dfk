@@ -191,6 +191,10 @@
     font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
     color: var(--ink-soft); margin-left: 8px; font-weight: 400;
   }
+  .daily-grid {
+    font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--ribbon); text-decoration: none; border-bottom: 1px solid var(--ribbon); margin-left: 10px;
+  }
   ul.daily li.checked .txt { opacity: .45; text-decoration: line-through; }
   ul.daily .txt { cursor: pointer; }
   ul.daily .txt:hover { background: none; }
@@ -341,10 +345,11 @@ function buildDailySection() {
   section.id = 'daily-checklist';
   const isCollapsed = collapsedSections.has(key);
   section.innerHTML =
-    '<div class="sec-head collapsible' + (isCollapsed ? ' collapsed' : '') + '"><span class="dot" style="background:var(--brass)"></span><h2>Daily Checklist<span class="daily-reset">resets at midnight</span></h2><span class="chev">▸</span></div>' +
+    '<div class="sec-head collapsible' + (isCollapsed ? ' collapsed' : '') + '"><span class="dot" style="background:var(--brass)"></span><h2>Daily Checklist<span class="daily-reset">resets at midnight</span><a class="daily-grid" href="/grid.html">Grid →</a></h2><span class="chev">▸</span></div>' +
     '<ul class="sec-body daily' + (isCollapsed ? ' collapsed' : '') + '"></ul>';
   const headEl = section.querySelector('.sec-head');
   const ul = section.querySelector('ul');
+  section.querySelector('.daily-grid').addEventListener('click', (e) => e.stopPropagation());
   headEl.addEventListener('click', () => {
     const now = !ul.classList.contains('collapsed');
     ul.classList.toggle('collapsed', now); headEl.classList.toggle('collapsed', now);
@@ -362,13 +367,122 @@ function buildDailySection() {
       if (box.checked) cur.push(text);
       writeDaily(cur);
       li.classList.toggle('checked', box.checked);
+      queueChecklistSync(text, box.checked);
     };
     box.addEventListener('change', toggle);
     li.querySelector('.txt').addEventListener('click', () => { box.checked = !box.checked; toggle(); });
     ul.appendChild(li);
   });
+  pullChecklistFromServer();
   return section;
 }
+
+/* ── Checklist → tracker grid ──
+   Each tick is also saved to the shared Supabase tracker row (the same data
+   tracker.html and grid.html use), as data['d<day>'][<habit id>] = true, where
+   day 0 = the cycle start. Items that match a tracker habit use its id, so they
+   fill the existing grid rows; the rest use cl_* ids with their own grid rows.
+   Unticking deletes the key (blank in the grid, not "missed"). */
+const CHECKLIST_IDS = {
+  'Write 2 hours': 'wrote',
+  'Read 10 pages': 'read',
+  'Strength': 'exercise',
+  'Run': 'run',
+  '100 push-ups': 'cl_pushups',
+  'Move for 30 minutes': 'cl_move30',
+  'Be outside': 'left_apartment',
+  'Social Physical: see someone in person': 'social_irl',
+  'Shoot': 'shoot',
+  'Meditate': 'meditate',
+  'Nourish': 'nourish',
+  'Save: spend under $100': 'save',
+  'Ping 4 people': 'cl_ping4',
+  "Write down 5 things you're grateful for": 'cl_grateful',
+};
+const CHECKLIST_CYCLE_START = new Date(2026, 11, 28);
+function checklistId(text) {
+  if (CHECKLIST_IDS[text]) return CHECKLIST_IDS[text];
+  if (/three majors on paper/i.test(text)) return 'cl_majors_paper';
+  return null;
+}
+function checklistDayKey() {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const idx = Math.round((t - CHECKLIST_CYCLE_START) / 86400000);
+  return idx >= 0 && idx < 100 ? 'd' + idx : null;
+}
+async function fetchTrackerRow() {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/dfk_tracker?select=data&id=eq.1', {
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+  });
+  if (!r.ok) throw new Error('tracker ' + r.status);
+  const rows = await r.json();
+  return rows && rows[0] && rows[0].data ? JSON.parse(rows[0].data) : {};
+}
+const pendingChecks = {};
+let checklistSyncTimer = null;
+function queueChecklistSync(text, on) {
+  const id = checklistId(text);
+  if (!id) return;
+  pendingChecks[id] = on;
+  clearTimeout(checklistSyncTimer);
+  checklistSyncTimer = setTimeout(flushChecklistSync, 700);
+}
+async function flushChecklistSync() {
+  const day = checklistDayKey();
+  const batch = Object.assign({}, pendingChecks);
+  Object.keys(pendingChecks).forEach((k) => delete pendingChecks[k]);
+  if (!day || !Object.keys(batch).length) return;
+  try {
+    // Read-modify-write on the latest row, touching only today's checklist keys.
+    const data = await fetchTrackerRow();
+    const dd = data[day] || (data[day] = {});
+    Object.keys(batch).forEach((id) => { if (batch[id]) dd[id] = true; else delete dd[id]; });
+    const r = await fetch(SUPABASE_URL + '/rest/v1/dfk_tracker', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ id: 1, data: JSON.stringify(data) })
+    });
+    if (!r.ok) throw new Error('save ' + r.status);
+  } catch (e) {
+    Object.keys(batch).forEach((id) => { if (!(id in pendingChecks)) pendingChecks[id] = batch[id]; });
+    statusEl.textContent = 'Checklist not synced to grid yet — will retry.';
+    clearTimeout(checklistSyncTimer);
+    checklistSyncTimer = setTimeout(flushChecklistSync, 15000);
+  }
+}
+// Pull today's ticks from the tracker so the checklist matches across devices
+// (and anything ticked in tracker.html shows here too).
+let checklistPulling = false;
+async function pullChecklistFromServer() {
+  const day = checklistDayKey();
+  if (!day || checklistPulling) return;
+  checklistPulling = true;
+  try {
+    const data = await fetchTrackerRow();
+    const dd = data[day] || {};
+    const local = readDaily();
+    const merged = DAILY_CHECKLIST.filter((text) => {
+      const id = checklistId(text);
+      if (id && id in pendingChecks) return pendingChecks[id];
+      if (id && dd[id] === true) return true;
+      return local.includes(text) && !(id && dd[id] !== true && checklistSeenOnServer[text]);
+    });
+    DAILY_CHECKLIST.forEach((text) => { const id = checklistId(text); if (id && dd[id] === true) checklistSeenOnServer[text] = true; });
+    // Push any local-only ticks (e.g. ticked while offline) up to the tracker.
+    merged.forEach((text) => { const id = checklistId(text); if (id && dd[id] !== true && !(id in pendingChecks)) queueChecklistSync(text, true); });
+    const changed = merged.length !== local.length || merged.some((t) => !local.includes(t));
+    if (changed) {
+      writeDaily(merged);
+      document.querySelectorAll('#daily-checklist ul.daily li').forEach((li, i) => {
+        const on = merged.includes(DAILY_CHECKLIST[i]);
+        li.classList.toggle('checked', on);
+        const box = li.querySelector('.chk'); if (box) box.checked = on;
+      });
+    }
+  } catch (e) { /* offline: keep the local ticks */ }
+  checklistPulling = false;
+}
+const checklistSeenOnServer = {};
 function placeDailySection() {
   const old = document.getElementById('daily-checklist');
   if (old) old.remove();
