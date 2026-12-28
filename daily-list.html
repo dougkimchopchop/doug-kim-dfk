@@ -244,7 +244,7 @@
   </div>
   <div class="panel" id="panel-receipts">
     <form class="rcpt-form" id="rcpt-form">
-      <input id="rcpt-text" placeholder="What did you fix, close or finish?" autocomplete="off">
+      <input id="rcpt-text" placeholder="What did you kill, complete or finish?" autocomplete="off">
       <div class="rcpt-row">
         <input type="date" id="rcpt-date">
         <button type="submit" id="rcpt-btn">Add receipt</button>
@@ -979,7 +979,7 @@ function receiptSortKey(label) {
 function renderReceipts(items) {
   const grid = document.getElementById('receipts-grid');
   if (!items.length) {
-    grid.innerHTML = '<div class="comp-empty">No receipts yet. Add the first thing you fixed, closed or finished.</div>';
+    grid.innerHTML = '<div class="comp-empty">No receipts yet. Add the first thing you killed, completed or finished.</div>';
     return;
   }
   const byDate = {};
