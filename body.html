@@ -239,7 +239,7 @@ function charts(){
   const W=$('c-w').clientWidth||560,L=30;
   const ws=all.map(s=>[s,n(day(s).weight)]).filter(p=>p[1]!==null);
   {const H=170,B=148,T=10;let o='';
-   if(ws.length){const a=dt(ws[0][0]),span=Math.max(6,Math.round((dt(ws[ws.length-1][0])-a)/864e5)),v=ws.map(p=>p[1]),hi=Math.max(GOAL,...v)+2,lo=Math.min(GOAL,...v)-2;
+   if(ws.length){const a=dt(ws[0][0]),span=Math.max(1,Math.round((dt(ws[ws.length-1][0])-a)/864e5)),v=ws.map(p=>p[1]),hi=Math.max(GOAL,...v)+2,lo=Math.min(GOAL,...v)-2;
     const x=s=>L+6+Math.round((dt(s)-a)/864e5)*(W-L-14)/span,y=k=>B-(B-T)*(k-lo)/(hi-lo);
     o+=`<path d="M${L} ${y(GOAL)}H${W}" stroke="#7A2E2E" stroke-dasharray="4 4"/><text x="0" y="${y(GOAL)+3}">190</text>`;
     o+=`<path d="M${ws.map(p=>x(p[0])+' '+y(p[1])).join('L')}" fill="none" stroke="#9C7A32" stroke-width="2"/>`+ws.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3" fill="#7A2E2E"/>`).join('');
