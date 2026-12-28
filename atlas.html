@@ -165,16 +165,18 @@ const HD={'apikey':KEY,'Authorization':'Bearer '+KEY};
 const PEND='dfk_body_pending',GOAL=190,FIRST='2026-12-28';
 const $=i=>document.getElementById(i);
 const F=['weight','pushups','cardio','strength'];
-let body={},old={},pending={},cur,timer=null,saving=false;
+let body={},pending={},cur,timer=null,saving=false;
 try{pending=JSON.parse(localStorage.getItem(PEND)||'{}')||{}}catch(e){pending={}}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return ymd(d)};
-const today=()=>ymd(new Date());
+const real=()=>ymd(new Date());
+/* Tracking starts on FIRST. Anything earlier is ignored, not deleted. */
+const open_=()=>real()>=FIRST;
+const today=()=>open_()?real():FIRST;
 const n=v=>typeof v==='number'&&isFinite(v)?v:null;
 const fmt=s=>dt(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-/* old = weights logged on the Daily page, read only */
-const day=s=>({...(old[s]!==undefined?{weight:old[s]}:{}),...(body[s]||{}),...(pending[s]||{})});
+const day=s=>s<FIRST?{}:({...(body[s]||{}),...(pending[s]||{})});
 function status(c,m){$('sync-dot').className='sync-dot '+c;$('sync-text').textContent=m}
 function stash(){try{localStorage.setItem(PEND,JSON.stringify(pending))}catch(e){}}
 async function readRow(){
@@ -184,15 +186,9 @@ async function readRow(){
   if(!rows.length||!rows[0].data)throw new Error('empty');
   const d=rows[0].data;return typeof d==='string'?JSON.parse(d):d;
 }
-function oldWeights(d){
-  const o={};
-  const take=(start,b)=>{if(/^\d{4}-\d\d-\d\d$/.test(start)&&b)Object.keys(b).forEach(k=>{const m=/^d(\d+)$/.exec(k);const w=m&&b[k]?n(b[k].weight):null;if(w!==null){const s=add(start,+m[1]);if(s<=today())o[s]=w}})};
-  Object.keys(d.archive||{}).sort().forEach(k=>take(k,d.archive[k]));
-  take(d.cycle_start||'',d);return o;
-}
 async function load(){
-  try{const d=await readRow();body=d.body||{};old=oldWeights(d);
-    if(Object.keys(pending).length)save();else status('ok','Synced');}
+  try{const d=await readRow();body=d.body||{};
+    if(Object.keys(pending).length)save();else status('ok',open_()?'Synced':'Ready. Logging opens Monday, Dec 28.');}
   catch(e){status('err','Offline. Entries are kept on this device.')}
   render(true);
 }
@@ -214,20 +210,21 @@ async function save(){
   saving=false;render(false);
   if(Object.keys(pending).length){clearTimeout(timer);timer=setTimeout(save,ok?300:15000)}
 }
-function put(f,v){(pending[cur]=pending[cur]||{})[f]=v;stash();render(false);clearTimeout(timer);timer=setTimeout(save,900)}
+function put(f,v){if(!open_())return;(pending[cur]=pending[cur]||{})[f]=v;stash();render(false);clearTimeout(timer);timer=setTimeout(save,900)}
 F.slice(0,3).forEach(f=>$(f).addEventListener('input',function(){
   if(this.value===''){if(!this.validity.badInput)put(f,null);return}
   const v=Number(this.value);if(isFinite(v)&&v>=+this.min&&v<=+this.max)put(f,v);
 }));
 $('strength').addEventListener('click',()=>put('strength',day(cur).strength?null:true));
-$('prev').addEventListener('click',()=>{cur=add(cur,-1);render(true)});
+$('prev').addEventListener('click',()=>{if(cur>FIRST){cur=add(cur,-1);render(true)}});
 $('next').addEventListener('click',()=>{if(cur<today()){cur=add(cur,1);render(true)}});
 function render(fields){
   const e=day(cur),t=today();
+  F.forEach(f=>{$(f).disabled=!open_()});
   if(fields)F.slice(0,3).forEach(f=>{$(f).value=n(e[f])===null?'':e[f]});
   $('strength').className='str-btn'+(e.strength?' done':'');$('strength').textContent=e.strength?'Done':'Tap when done';$('strength').setAttribute('aria-pressed',!!e.strength);
-  $('nav-lbl').textContent=(cur===t?'Today, ':'')+dt(cur).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-  $('hdr-date').textContent=dt(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  $('nav-lbl').textContent=(open_()?(cur===t?'Today, ':''):'Starts ')+dt(cur).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  $('hdr-date').textContent=dt(real()).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   const mon=add(cur,-((dt(cur).getDay()+6)%7)),wk=[0,1,2,3,4,5,6].map(i=>day(add(mon,i)));
   $('s-p').textContent=wk.reduce((a,x)=>a+(n(x.pushups)||0),0);
   $('s-c').textContent=wk.filter(x=>(n(x.cardio)||0)>=30).length+'/3';
@@ -235,7 +232,7 @@ function render(fields){
   charts();
 }
 function charts(){
-  const t=today(),all=[...new Set([...Object.keys(old),...Object.keys(body),...Object.keys(pending)])].filter(s=>/^\d{4}-\d\d-\d\d$/.test(s)&&s<=t).sort();
+  const t=today(),all=[...new Set([...Object.keys(body),...Object.keys(pending)])].filter(s=>/^\d{4}-\d\d-\d\d$/.test(s)&&s>=FIRST&&s<=t).sort();
   const W=$('c-w').clientWidth||560,L=30;
   const ws=all.map(s=>[s,n(day(s).weight)]).filter(p=>p[1]!==null);
   {const H=170,B=148,T=10;let o='';
@@ -257,11 +254,11 @@ function charts(){
   {const row=(f,y,l)=>`<text x="0" y="${y+12}">${l}</text>`+xs.map((s,i)=>`<rect x="${L+i*sw+.5}" y="${y}" width="${Math.max(3,sw-2)}" height="18" fill="${s<=t&&f(day(s))?'#2D6A4F':'#EFE6D3'}" stroke="#B79A78" stroke-width=".7"/>`).join('');
    $('c-t').innerHTML=row(e=>(n(e.cardio)||0)>=30,4,'Car')+row(e=>e.strength,30,'Str')+lab(74)}
 }
-cur=today();let seen=cur;render(true);load();
-const back=()=>{const t=today();if(t!==seen){if(cur===seen)cur=t;seen=t}if(!F.includes(document.activeElement&&document.activeElement.id))load()};
+cur=today();let seen=real();render(true);load();
+const back=()=>{const t=real();if(t!==seen){if(cur===seen||cur===FIRST&&seen<FIRST)cur=today();seen=t}if(!F.includes(document.activeElement&&document.activeElement.id))load()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')back();else save()});
 addEventListener('pageshow',e=>{if(e.persisted)back()});
-setInterval(()=>{if(today()!==seen)back()},60000);
+setInterval(()=>{if(real()!==seen)back()},60000);
 addEventListener('resize',charts);
 </script>
 </body>
