@@ -493,7 +493,8 @@ function placeDailySection() {
   const el = buildDailySection();
   const all = Array.from(sectionsEl.querySelectorAll(':scope > section'));
   const label = (s) => (s.querySelector('h2') || {}).textContent || '';
-  const after = all.find((s) => /^today.s next\b|^after the majors/i.test(label(s)))
+  const after = all.find((s) => /^today.s work\b/i.test(label(s)))
+    || all.find((s) => /^today.s next\b|^after the majors/i.test(label(s)))
     || all.find((s) => /^today.s 3\b|majors/i.test(label(s)))
     || all.find((s) => /^phase\b/i.test(label(s)));
   if (after) after.after(el); else sectionsEl.prepend(el);
