@@ -72,7 +72,8 @@ module.exports = async (req, res) => {
       }
       if (b.type === 'heading_2') {
         const label = plain(b.heading_2.rich_text).trim();
-        if (!label) { cur = null; continue; }
+        // "Receipts" has its own tab (api/receipts.js), so it isn't an Active section.
+        if (!label || label === 'Receipts') { cur = null; pendingDivider = null; continue; }
         const key = slugify(label);
         if (!byKey[key]) {
           byKey[key] = { key, label, items: [] };

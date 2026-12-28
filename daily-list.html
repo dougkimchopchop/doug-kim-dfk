@@ -169,6 +169,10 @@
   .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line-d); margin: 22px 0 22px; }
   .tab { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 8px 16px; cursor: pointer; color: var(--ink-soft); border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tab.active { color: var(--ribbon); border-color: var(--ribbon); }
+  .tabs { overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { white-space: nowrap; flex: none; }
+  @media (max-width: 480px) { .tab { padding: 8px 7px; font-size: 10.5px; letter-spacing: .03em; } }
   .tab:hover { color: var(--ink); }
   .panel { display: none; }
   .panel.active { display: block; }
@@ -198,6 +202,21 @@
   ul.daily li.checked .txt { opacity: .45; text-decoration: line-through; }
   ul.daily .txt { cursor: pointer; }
   ul.daily .txt:hover { background: none; }
+  .rcpt-form { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 18px; }
+  .rcpt-form #rcpt-text {
+    width: 100%; background: none; border: none; border-bottom: 1px solid var(--line-d); outline: none;
+    color: var(--ink); font-size: 16px; font-family: 'Source Serif 4', serif; padding: 4px 0 8px;
+  }
+  .rcpt-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .rcpt-row input[type=date] {
+    font-family: 'Space Mono', monospace; font-size: 12px; color: var(--ink-soft);
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 5px 8px;
+  }
+  .rcpt-row button {
+    font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--ribbon); color: var(--card); border: none; border-radius: var(--radius); padding: 7px 14px; cursor: pointer;
+  }
+  .rcpt-row button:disabled { opacity: .5; }
   .comp-empty { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--ink-soft); font-style: italic; text-align: center; padding: 40px 0; }
 </style>
 </head>
@@ -213,6 +232,7 @@
   <div class="tabs">
     <div class="tab active" id="tab-active" onclick="switchTab('active')">Active</div>
     <div class="tab" id="tab-completed" onclick="switchTab('completed')">Completed</div>
+    <div class="tab" id="tab-receipts" onclick="switchTab('receipts')">Stack the Receipts</div>
     <div class="tab" id="tab-tracker" onclick="switchTab('tracker')">Tracker</div>
   </div>
 
@@ -221,6 +241,16 @@
   </div>
   <div class="panel" id="panel-completed">
     <div id="completed-grid"></div>
+  </div>
+  <div class="panel" id="panel-receipts">
+    <form class="rcpt-form" id="rcpt-form">
+      <input id="rcpt-text" placeholder="What did you fix, close or finish?" autocomplete="off">
+      <div class="rcpt-row">
+        <input type="date" id="rcpt-date">
+        <button type="submit" id="rcpt-btn">Add receipt</button>
+      </div>
+    </form>
+    <div id="receipts-grid"></div>
   </div>
   <div class="panel" id="panel-tracker">
     <div class="counter" id="counter" style="display:none">
@@ -895,10 +925,13 @@ function switchTab(tab) {
   document.getElementById('tab-active').classList.toggle('active', tab === 'active');
   document.getElementById('tab-completed').classList.toggle('active', tab === 'completed');
   document.getElementById('tab-tracker').classList.toggle('active', tab === 'tracker');
+  document.getElementById('tab-receipts').classList.toggle('active', tab === 'receipts');
+  document.getElementById('panel-receipts').classList.toggle('active', tab === 'receipts');
   document.getElementById('panel-active').classList.toggle('active', tab === 'active');
   document.getElementById('panel-completed').classList.toggle('active', tab === 'completed');
   document.getElementById('panel-tracker').classList.toggle('active', tab === 'tracker');
   if (tab === 'completed' && !completedLoaded) loadCompleted();
+  if (tab === 'receipts' && !receiptsLoaded) loadReceipts();
 }
 
 function renderCompleted(items) {
@@ -930,6 +963,69 @@ async function loadCompleted() {
     document.getElementById('completed-grid').innerHTML = '<div class="comp-empty">Could not load: ' + esc(e.message) + '</div>';
   }
 }
+
+/* ── Receipts tab ──
+   A manual log of things fixed, closed and finished, grouped by date like
+   Completed (newest day first). Stored in the "Receipts" section in Notion. */
+let receiptsLoaded = false;
+function receiptSortKey(label) {
+  const m = /^([A-Z][a-z]{2})\s+(\d{1,2})/.exec(label || '');
+  if (!m || !(m[1] in MONTHS)) return -Infinity;
+  const now = new Date();
+  let d = new Date(now.getFullYear(), MONTHS[m[1]], +m[2]);
+  if (d - now > 45 * 86400000) d = new Date(now.getFullYear() - 1, MONTHS[m[1]], +m[2]);
+  return d.getTime();
+}
+function renderReceipts(items) {
+  const grid = document.getElementById('receipts-grid');
+  if (!items.length) {
+    grid.innerHTML = '<div class="comp-empty">No receipts yet. Add the first thing you fixed, closed or finished.</div>';
+    return;
+  }
+  const byDate = {};
+  items.forEach((it) => {
+    const key = it.doneLabel || 'Undated';
+    (byDate[key] = byDate[key] || []).unshift(it.text);
+  });
+  const order = Object.keys(byDate).sort((a, b) => receiptSortKey(b) - receiptSortKey(a));
+  grid.innerHTML = order.map((date) => {
+    const list = byDate[date].map((t) => '<div class="comp-item">' + linkify(t) + '</div>').join('');
+    return '<div class="comp-day"><div class="comp-day-date">' + esc(date) + ' · ' + byDate[date].length + '</div>' + list + '</div>';
+  }).join('');
+}
+async function loadReceipts() {
+  document.getElementById('receipts-grid').innerHTML = '<div class="comp-empty">Loading…</div>';
+  try {
+    const data = await ensureKeyThen(() => api('/api/receipts', { headers: headers() }));
+    receiptsLoaded = true;
+    renderReceipts(data.items || []);
+  } catch (e) {
+    document.getElementById('receipts-grid').innerHTML = '<div class="comp-empty">Could not load: ' + esc(e.message) + '</div>';
+  }
+}
+(function initReceipts() {
+  const dateEl = document.getElementById('rcpt-date');
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  dateEl.value = today();
+  document.getElementById('rcpt-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('rcpt-text');
+    const btn = document.getElementById('rcpt-btn');
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    btn.disabled = true;
+    try {
+      await ensureKeyThen(() => api('/api/receipts', { method: 'POST', headers: headers(), body: JSON.stringify({ text, date: dateEl.value || today() }) }));
+      input.value = '';
+      dateEl.value = today();
+      await loadReceipts();
+      input.focus();
+    } catch (err) {
+      statusEl.textContent = 'Could not add receipt: ' + err.message;
+    }
+    btn.disabled = false;
+  });
+})();
 
 setStamp();
 load();
