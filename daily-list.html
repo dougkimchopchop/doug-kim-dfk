@@ -347,7 +347,7 @@ function buildDailySection() {
   section.id = 'daily-checklist';
   const isCollapsed = collapsedSections.has(key);
   section.innerHTML =
-    '<div class="sec-head collapsible' + (isCollapsed ? ' collapsed' : '') + '"><span class="dot" style="background:var(--brass)"></span><h2>Daily Checklist<span class="daily-reset">resets at midnight</span><a class="daily-grid" href="/grid.html">Grid →</a></h2><span class="chev">▸</span></div>' +
+    '<div class="sec-head collapsible' + (isCollapsed ? ' collapsed' : '') + '"><span class="dot" style="background:var(--brass)"></span><h2>Daily Checklist<span class="daily-reset">resets at midnight</span><a class="daily-grid" href="/grid.html" target="_blank" rel="noopener">Grid →</a></h2><span class="chev">▸</span></div>' +
     '<ul class="sec-body daily' + (isCollapsed ? ' collapsed' : '') + '"></ul>';
   const headEl = section.querySelector('.sec-head');
   const ul = section.querySelector('ul');
