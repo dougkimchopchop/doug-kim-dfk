@@ -303,10 +303,18 @@ async function api(path, opts) {
    Fixed list, not in Notion. Check state is stored per device in
    localStorage under today's local date, so it resets at midnight. */
 const DAILY_CHECKLIST = [
-  "Work: Rick's SEC tasks",
+  'Write 2 hours',
+  'Read 10 pages',
+  'Strength',
+  'Run',
   '100 push-ups',
   'Move for 30 minutes',
-  'Read 10 pages',
+  'Be outside',
+  'Social Physical: see someone in person',
+  'Shoot',
+  'Meditate',
+  'Nourish',
+  'Save: spend under $100',
   'Ping 4 people',
   "Write down 5 things you're grateful for",
   "Write the three majors on paper. Check them at noon and at the end of the workday. At each check, write what's done and the next action for each open major.",
@@ -343,15 +351,15 @@ function buildDailySection() {
     if (now) collapsedSections.add(key); else collapsedSections.delete(key);
   });
   const done = readDaily();
-  DAILY_CHECKLIST.forEach((text, i) => {
+  DAILY_CHECKLIST.forEach((text) => {
     const li = document.createElement('li');
-    const on = done.includes(i);
+    const on = done.includes(text);
     if (on) li.classList.add('checked');
     li.innerHTML = '<input type="checkbox" class="chk"' + (on ? ' checked' : '') + '><span class="txt">' + esc(text) + '</span>';
     const box = li.querySelector('.chk');
     const toggle = () => {
-      const cur = readDaily().filter((x) => x !== i);
-      if (box.checked) cur.push(i);
+      const cur = readDaily().filter((x) => x !== text);
+      if (box.checked) cur.push(text);
       writeDaily(cur);
       li.classList.toggle('checked', box.checked);
     };
