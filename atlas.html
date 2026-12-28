@@ -107,6 +107,8 @@ footer a{color:var(--ink-muted)}
 footer a:hover{color:var(--ribbon)}
 
 
+.countdown-60{display:flex;align-items:baseline;gap:.5rem;margin:0 0 1.2rem;font-family:var(--mono);font-size:.65rem;color:var(--ink-soft);letter-spacing:.04em}
+.countdown-60 .cd-num{font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--fail);line-height:1}
 .num-input-row input[type=number]{width:90px;font-size:1.4rem}
 .str-btn{width:100%;border:1px solid var(--line-d);border-radius:var(--radius);background:var(--paper);color:var(--ink-muted);font-family:var(--mono);font-size:.75rem;padding:.65rem;cursor:pointer}
 .str-btn.done{background:var(--pass-bg);border-color:var(--pass);color:var(--pass)}
@@ -132,6 +134,7 @@ footer a:hover{color:var(--ribbon)}
 <div class="eyebrow">Daily</div>
 <h1>Atlas</h1>
 <p class="hdr-date" id="hdr-date"></p>
+<p class="countdown-60"><span class="cd-num" id="cd60-num">—</span><span>days til</span><span class="cd-num">60</span></p>
 <div class="sync-bar"><div class="sync-dot" id="sync-dot"></div><span class="sync-text" id="sync-text" aria-live="polite">Connecting…</span></div>
 
 <div class="stats">
@@ -223,7 +226,9 @@ function render(fields){
   F.forEach(f=>{$(f).disabled=!open_()});
   if(fields)F.slice(0,3).forEach(f=>{$(f).value=n(e[f])===null?'':e[f]});
   $('strength').className='str-btn'+(e.strength?' done':'');$('strength').textContent=e.strength?'Done':'Tap when done';$('strength').setAttribute('aria-pressed',!!e.strength);
-  $('nav-lbl').textContent=(open_()?(cur===t?'Today, ':''):'Starts ')+dt(cur).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const nth=Math.round((dt(cur)-dt(FIRST))/864e5)+1;
+  $('nav-lbl').innerHTML=(nth<=100?'<span class="nav-day">Day '+nth+'</span> of 100 · ':'')+fmt(cur);
+  $('cd60-num').textContent=Math.max(0,Math.round((dt('2027-06-19')-dt(real()))/864e5));
   $('hdr-date').textContent=dt(real()).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   const mon=add(cur,-((dt(cur).getDay()+6)%7)),wk=[0,1,2,3,4,5,6].map(i=>day(add(mon,i)));
   $('s-p').textContent=wk.reduce((a,x)=>a+(n(x.pushups)||0),0);
