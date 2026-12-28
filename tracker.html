@@ -275,7 +275,8 @@ footer a:hover{color:var(--ribbon)}
   <span>Daily</span>
 </nav>
 
-<div class="eyebrow">Daily</div>
+<p class="hdr-sub"><b>Archived Dec 27, 2026.</b> Use <a href="/body.html" target="_blank" rel="noopener" style="text-decoration:underline">Body</a> now.</p>
+<div class="eyebrow">Archived</div>
 <h1>Daily</h1>
 <p class="hdr-sub" id="hdr-sub">Nothing logged. That's still a choice.</p>
 <p class="hdr-date" id="hdr-date"></p>
@@ -530,7 +531,7 @@ async function saveData(){
     // stale in-memory copy — the row is shared across tracker/grid/list.
     try{
       const rr=await fetch(SUPABASE_URL+'/rest/v1/dfk_tracker?select=data&id=eq.1',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
-      if(rr.ok){const rows=await rr.json();if(rows&&rows[0]&&rows[0].data){const remote=JSON.parse(rows[0].data);data={...remote,...data};}}
+      if(rr.ok){const rows=await rr.json();if(rows&&rows[0]&&rows[0].data){const remote=JSON.parse(rows[0].data);data={...remote,...data};if(remote.body)data.body=remote.body;}}
     }catch(e){/* best-effort merge; fall through to save local data as-is */}
     const payload=JSON.stringify(data);localStorage.setItem(LS_KEY,payload);
     const r=await fetch(SUPABASE_URL+'/rest/v1/dfk_tracker',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:1,data:payload})});
