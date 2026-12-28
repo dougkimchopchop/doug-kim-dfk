@@ -138,7 +138,7 @@ footer a:hover{color:var(--ribbon)}
   <div class="sc"><div class="sc-lbl">Weight</div><div class="sc-num" id="s-w">—</div><div class="sc-sub">goal 190</div></div>
   <div class="sc"><div class="sc-lbl">Push-ups</div><div class="sc-num" id="s-p">0</div><div class="sc-sub">this week / 700</div></div>
   <div class="sc"><div class="sc-lbl">Cardio</div><div class="sc-num" id="s-c">0/3</div><div class="sc-sub">this week</div></div>
-  <div class="sc"><div class="sc-lbl">Strength</div><div class="sc-num" id="s-s">0/2</div><div class="sc-sub">this week</div></div>
+  <div class="sc"><div class="sc-lbl">Strength</div><div class="sc-num" id="s-s">0/5</div><div class="sc-sub">this week</div></div>
 </div>
 
 <div class="nav"><button id="prev" aria-label="Previous day">←</button><span class="nav-lbl" id="nav-lbl"></span><button id="next" aria-label="Next day">→</button></div>
@@ -228,7 +228,7 @@ function render(fields){
   const mon=add(cur,-((dt(cur).getDay()+6)%7)),wk=[0,1,2,3,4,5,6].map(i=>day(add(mon,i)));
   $('s-p').textContent=wk.reduce((a,x)=>a+(n(x.pushups)||0),0);
   $('s-c').textContent=wk.filter(x=>(n(x.cardio)||0)>=30).length+'/3';
-  $('s-s').textContent=wk.filter(x=>x.strength).length+'/2';
+  $('s-s').textContent=wk.filter(x=>x.strength).length+'/5';
   charts();
 }
 function charts(){
